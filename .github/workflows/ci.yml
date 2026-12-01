@@ -51,11 +51,16 @@ jobs:
         run: test -z "$(gofmt -l cmd internal)"
       - name: Vet & race tests
         run: go vet ./... && go test -race -count=1 ./...
-      - name: Build static binaries (amd64 & arm64)
+      - name: Build static binaries (Linux, macOS, Windows)
         run: |
           mkdir -p dist
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_SHA::7}" -o dist/app-linux-amd64 ./cmd/app
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_SHA::7}" -o dist/app-linux-arm64 ./cmd/app
+          LDFLAGS="-s -w -X main.version=${GITHUB_SHA::7}"
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-linux-amd64 ./cmd/app
+          CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-linux-arm64 ./cmd/app
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-darwin-amd64 ./cmd/app
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-darwin-arm64 ./cmd/app
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-windows-amd64.exe ./cmd/app
+          CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" -o dist/app-windows-arm64.exe ./cmd/app
           ls -lh dist/
       - name: Upload release binaries
         uses: actions/upload-artifact@v4

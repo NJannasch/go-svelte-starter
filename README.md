@@ -11,7 +11,7 @@ Fork it or point your coding agent at `AGENTS.md` to build fast, self-contained 
 - **Modern Dark & Light mode** (`prefers-color-scheme` + topbar toggle, responsive tile layout, category & search filtering)
 - **Live Server-Sent Events (`/api/v1/events/stream`)** + REST CRUD example (`/api/v1/items`, `/api/v1/status`, `/healthz`)
 - **Security-first defaults:** refuses non-loopback binds without `--auth-token` / `APP_AUTH_TOKEN`, constant-time token comparison, frontend guard test forbidding `{@html}`, `innerHTML`, and `localStorage` tokens
-- **Reproducible container build & CI:** multi-stage `Containerfile` (Node 22 → Go static binary → `scratch`), `Makefile`, `deploy/app.service`, and `.github/workflows/ci.yml` (amd64 + arm64)
+- **Reproducible container build & cross-platform CI:** multi-stage `Containerfile` (Node 22 → Go static binary → `scratch`), `Makefile`, `deploy/app.service`, and `.github/workflows/ci.yml` building **Linux, macOS, and Windows** (`amd64` + `arm64`) binaries automatically
 
 ## Quick Start
 
@@ -45,7 +45,7 @@ internal/api/               # JSON endpoints + SSE pub/sub + tests
 internal/webui/             # go:embed SPA handler + built assets
 frontend/                   # Svelte 5 + Vite 6 + Dark/Light CSS + security tests
 deploy/app.service          # hardened systemd unit
-.github/workflows/ci.yml    # GitHub Actions CI (lint, test, race, amd64/arm64 builds)
+.github/workflows/ci.yml    # GitHub Actions CI (lint, test, race, Linux/macOS/Windows builds)
 Containerfile               # multi-stage Node 22 + Go 1.24 + scratch image
 AGENTS.md                   # agent-ready architecture & quality rules
 ```
