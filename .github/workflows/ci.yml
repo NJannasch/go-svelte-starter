@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+      - name: Format check
+        working-directory: frontend
+        run: npm run format:check
+      - name: Security & unit tests
+        working-directory: frontend
+        run: npm test
+      - name: Build Svelte bundle
+        working-directory: frontend
+        run: npm run build
+      - name: Upload embedded UI assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: webui-assets
+          path: internal/webui/assets
+
+  go:
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Download built UI assets
+        uses: actions/download-artifact@v4
+        with:
+          name: webui-assets
+          path: internal/webui/assets
+      - name: Check formatting
+        run: test -z "$(gofmt -l cmd internal)"
+      - name: Vet & race tests
+        run: go vet ./... && go test -race -count=1 ./...
+      - name: Build static binaries (amd64 & arm64)
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_SHA::7}" -o dist/app-linux-amd64 ./cmd/app
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_SHA::7}" -o dist/app-linux-arm64 ./cmd/app
+          ls -lh dist/
+      - name: Upload release binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-binaries
+          path: dist/
