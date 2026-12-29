@@ -1,8 +1,10 @@
 # go-svelte-starter
 
+[![Blog](https://img.shields.io/badge/deep%20dive-njannasch.dev-10b981)](https://njannasch.dev/blog/go-svelte-single-binary-blueprint/)
+
 A minimal, zero-Go-dependency blueprint for building **single-binary Go applications with an embedded Svelte 5 Web UI**, Dark/Light responsive tiles, live SSE streaming, Bearer token auth, hardened `systemd` deployment, and a full GitHub Actions CI pipeline.
 
-Fork it or point your coding agent at `AGENTS.md` to build fast, self-contained tools in minutes.
+Fork it or point your coding agent at `AGENTS.md` to build fast, self-contained tools in minutes. Read the architecture write-up: [Go + Svelte Single-Binary Blueprint](https://njannasch.dev/blog/go-svelte-single-binary-blueprint/).
 
 ## What's Inside
 
